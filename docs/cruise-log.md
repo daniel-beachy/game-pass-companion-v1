@@ -15,3 +15,9 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 17:43 UTC | done | G5 | Published (workflow green), every view opened live at 1440 and 375 px without errors. For you opens with one pick, its reason in a line, and "Show another"; then more picks, then what's leaving. Every card says why. A game that doesn't fit says why not. Hours, dates and store titles are tidied when the site is built: no more "in 2911715 days", 3,839 h for Fortnite or "Digital Version". On phones Browse folds its filters away, and a search finds every game. A game's page keeps keyboard focus and gives it back; text contrast is 4.5 or better by calculation. Before and after looked at by a fresh subagent: no blockers, its 4 major findings fixed, one waiting on the nightly data (Rare Replay's 32 players). Speed on the throttled phone checked again. Not tried on a real phone, Safari, Firefox or with a controller. Every item above the extra round is done. Subagents: 1 Opus (the guest)
 
 ## For the owner
+
+- 2026-12-28, G4: games where no source mentions co-op are left out of the co-op profile, since nearly all are versus only. To undo: `!g.couch.coop` back to `g.couch.coop === false` in `eligible()` in `src/lib/engine.ts`.
+- 2026-12-28, G4: OddBallers is set to 6 players, as Ubisoft's launch posts say, though its Xbox store text says 4. Its entry in `data/overrides.json` has the source; delete it to go back.
+- 2026-12-28, G5: "For you" now starts with one pick and the top picks, and "Leaving soon" comes after them, because it often opened with games that were only "worth a look". The order is the order of the sections in `src/views/Home.tsx`.
+- 2026-12-28, G5: "Each on your own device" was built earlier but could never show, because it only looked at couch games. It works now; `showOwnDeviceOption` in `src/lib/profiles.ts` turns it off.
+- 2026-12-28, G5: the pace slider shows only on For you and Leaving, the two lists it changes.
