@@ -137,5 +137,229 @@
   "addTags": [
    "difficult"
   ]
+ },
+ "9NZQPT0MWTD0": {
+  "title": "Asphalt Legends",
+  "source": "https://www.xbox.com/en-US/games/store/x/9NZQPT0MWTD0",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": false,
+   "note": "Split-screen races for up to 4 from the Multiplayer menu, after you reach 20 flags. Racing each other only."
+  }
+ },
+ "9NLKS78C4F3Z": {
+  "title": "EA SPORTS College Football 26",
+  "source": "https://www.playstation.com/en-us/editorial/local-multiplayer-couch-co-op-games-for-ps5/",
+  "couch": {
+   "supported": true,
+   "max": 2,
+   "coop": true,
+   "note": "Local versus and co-op. Xbox's store says 2 players; PlayStation's page for the same game says up to 4."
+  }
+ },
+ "BQ192SFB694X": {
+  "title": "Feeding Frenzy 2",
+  "source": "https://bit-tech.net/press-releases/popcap-launches-feeding-frenzy-2-game-on-xbox-live-arcade/1/",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "coop": true,
+   "note": "Up to 4 in the party modes. Story co-op is for 2."
+  }
+ },
+ "C2P985H1H42H": {
+  "title": "Fuzion Frenzy",
+  "source": "https://www.xbox.com/en-US/games/store/x/C2P985H1H42H",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "coop": false,
+   "note": "Party minigames for up to 4, against each other."
+  }
+ },
+ "9P45GGDTFNSM": {
+  "title": "PowerWash Simulator 2",
+  "source": "https://futurlab.freshdesk.com/support/solutions/articles/204000073222-powerwash-simulator-2-faqs",
+  "couch": {
+   "supported": true,
+   "max": 2,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen co-op for two."
+  }
+ },
+ "9MW79BJVF3QX": {
+  "title": "RV There Yet?",
+  "source": "https://steamcommunity.com/games/3949040/announcements/detail/680769372964258439",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen for 2 to 4, added on December 10, 2026. The developer announced it for Steam; Xbox's store lists it too."
+  }
+ },
+ "9PPKR9N31BW6": {
+  "title": "SpeedRunners 2: King of Speed",
+  "source": "https://store.playstation.com/en-us/concept/10014858",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": false,
+   "coop": false,
+   "note": "Local versus on one shared screen; no co-op."
+  }
+ },
+ "C042M8GWKS34": {
+  "title": "Stacking",
+  "source": "https://store.steampowered.com/app/115110/",
+  "couch": {
+   "supported": false,
+   "note": "Single-player, as far as the developer, the Xbox store and Steam say. Only one database lists co-op."
+  }
+ },
+ "9P1H8K2V0NNP": {
+  "title": "Ultimate Sheep Raccoon",
+  "source": "https://www.xbox.com/en-US/games/store/x/9P1H8K2V0NNP",
+  "couch": {
+   "supported": true,
+   "max": 8,
+   "splitScreen": false,
+   "coop": false,
+   "note": "Up to 8 race each other on one shared screen. No co-op mode is described."
+  }
+ },
+ "9NMB4T25W817": {
+  "title": "Goat Simulator 3",
+  "source": "https://www.xbox.com/en-US/games/store/x/9NMB4T25W817",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen for 4 on Xbox Series X|S, but only 2 on Xbox One."
+  }
+ },
+ "C22T53SQ7FLM": {
+  "title": "Rare Replay",
+  "source": "https://archive.org/download/xbox-360-marketplace-game-manuals/Perfect%20Dark%20Zero%20(4D5307D3)_djvu.txt",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "A collection: only some of the 30 games have couch play, for 2 to 4 depending on the game (Perfect Dark and Kameo have co-op for 2)."
+  }
+ },
+ "9MW53ZKZH168": {
+  "title": "Kiln",
+  "source": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144184172",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": false,
+   "coop": false,
+   "note": "One local mode, Mini Quench: two teams against each other on small maps. The rest is online."
+  }
+ },
+ "9PMX3SK2RMG4": {
+  "title": "OddBallers",
+  "source": "https://news.ubisoft.com/en-us/article/6692FOnjr0RQzCPhoZM7S4/oddballers-accessibility-spotlight",
+  "couch": {
+   "supported": true,
+   "max": 6,
+   "splitScreen": false,
+   "coop": false,
+   "note": "Up to 6 on one screen, Ubisoft's launch posts say; its Xbox store text says 4. Against each other."
+  }
+ },
+ "BP6V6QZBMFP0": {
+  "title": "Trials Rising",
+  "source": "https://news.ubisoft.com/en-us/article/6LaBqGoN9yfCBb5PLeOQLS/trials-rising-out-now-on-xbox-one-ps4-pc-and-nintendo-switch",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": false,
+   "coop": true,
+   "note": "Up to 4 against each other in Party Mode. Co-op is for 2, sharing one Tandem Bike."
+  }
+ },
+ "C3SQQG5Q6Z64": {
+  "title": "Trackmania Turbo",
+  "source": "https://www.xbox.com/en-US/games/store/x/C3SQQG5Q6Z64",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen races for up to 4. Co-op is for 2, steering one car together in Double Driver."
+  }
+ },
+ "9P8XKV2D5DZ5": {
+  "title": "Dome Keeper",
+  "source": "https://news.xbox.com/en-us/2026/04/13/dome-keeper-multiplayer/",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen for up to 4; the 8 you may see is for online play."
+  }
+ },
+ "9NR7XDNVP5SW": {
+  "title": "As Dusk Falls",
+  "source": "https://steamcommunity.com/games/1341820/announcements/detail/3356885688272298557",
+  "couch": {
+   "supported": true,
+   "max": 8,
+   "splitScreen": false,
+   "coop": true,
+   "note": "Up to 4 with controllers. For 5 to 8, the others join with their phones."
+  }
+ },
+ "C125W9BG2K0V": {
+  "title": "Rocket League",
+  "source": "https://news.xbox.com/en-us/2019/06/19/parents-guide-best-xbox-game-pass-titles-play-with-kids-summer/",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen for up to 4, as a team or against each other."
+  }
+ },
+ "9NS86BQ33SPX": {
+  "title": "Wobbly Life",
+  "source": "https://www.xbox.com/en-US/games/store/x/9NS86BQ33SPX",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "splitScreen": true,
+   "coop": true,
+   "note": "Split-screen for up to 4 on Xbox Series X|S; the developer raised it from 2 there, so expect 2 on Xbox One."
+  }
+ },
+ "C2WKJJ9F5936": {
+  "title": "Fable II",
+  "source": "https://nuangel.net/pcdownloads/xboxmanuals/Fable2_MNL_EN-US.pdf",
+  "couch": {
+   "supported": true,
+   "max": 2,
+   "splitScreen": false,
+   "coop": true,
+   "note": "Two players share one camera; the second joins as your Henchman."
+  }
+ },
+ "BX27S00SKW1V": {
+  "title": "Banjo-Tooie",
+  "source": "https://archive.org/download/Nintendo64Manuals_201812/Banjo-Tooie%20%28USA%29_text.pdf",
+  "couch": {
+   "supported": true,
+   "max": 4,
+   "coop": false,
+   "note": "Only the separate multiplayer games, up to 4 against each other. The adventure is for one. (From the original Nintendo 64 manual.)"
+  }
  }
 }
