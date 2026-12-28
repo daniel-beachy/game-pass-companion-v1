@@ -1,8 +1,7 @@
 import { verdict } from "../lib/engine";
 import type { AppData, SettingsApi } from "../state";
-import { openGame } from "../state";
 import { fitsFor, type Model } from "../model";
-import { CouchBadge, Empty, MatchPill, Platforms, Poster, Section, TimeBar, VerdictPill, fmtDate, relDays } from "../components/bits";
+import { CouchBadge, Empty, MatchPill, Platforms, Poster, Section, TimeBar, VerdictPill, fmtDate, opens, relDays } from "../components/bits";
 
 export function Leaving({ data, model, api }: { data: AppData; model: Model; api: SettingsApi }) {
   const p = api.active;
@@ -37,12 +36,12 @@ export function Leaving({ data, model, api }: { data: AppData; model: Model; api
             <div className="rows">
               {list.map((g) => {
                 const v = verdict(g, pace, api.settings.goal);
-                const s = model.byProfile.get(p.id)?.get(g.id);
+                const s = model.scored(p.id)?.get(g.id);
                 const fits = fitsFor(model, api.profiles, g.id);
                 const bl = g.igdb ? model.blIndex.get(g.igdb.id) : undefined;
                 const off = g.price?.sale && g.price.msrp ? Math.round(100 - (100 * g.price.sale) / g.price.msrp) : 0;
                 return (
-                  <button key={g.id} className="row" onClick={() => openGame(g.id)}>
+                  <button key={g.id} className="row" {...opens(g.id)}>
                     <Poster g={g} small first={games.indexOf(g) < 4} />
                     <div className="row-main">
                       <div className="row-title">

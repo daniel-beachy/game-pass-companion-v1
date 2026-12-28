@@ -5,7 +5,7 @@ export function About({ data }: { data: AppData }) {
   const s = data.catalog.stats;
   const n = (k: string) => Number(s[k] ?? 0);
   const pct = (k: string) => (n("games") ? Math.round((100 * n(k)) / n("games")) : 0);
-  const blurbCount = Object.keys(data.blurbs).length;
+  const blurbCount = data.catalog.blurbCount;
   return (
     <div className="about prose">
       <Section title="How this works" sub={`Catalog last updated ${fmtDate(data.catalog.generatedAt, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}. It refreshes itself every night.`}>

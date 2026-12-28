@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { go, useData, useHashRoute, useSettings } from "./state";
+import { go, loadDetails, useData, useHashRoute, useSettings } from "./state";
 import { useModel } from "./model";
 import type { Profile } from "./lib/profiles";
 import { Icon } from "./components/bits";
@@ -27,6 +27,7 @@ export default function App() {
   const route = useHashRoute();
   const gameId = route.params.get("game");
   const p = api.active;
+  if (gameId) void loadDetails(gameId).catch(() => {}); // a shared link: don't wait for the list
 
   useEffect(() => {
     window.scrollTo(0, 0);

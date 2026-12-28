@@ -30,7 +30,7 @@ describe("played and backlog matching", () => {
   it("a game on the backlog scores higher", () => {
     const plain = buildModel(catalog, DEFAULT_PROFILES, null);
     const id = game("Hollow Knight: Silksong").id;
-    expect(model.byProfile.get("dan")!.get(id)!.m.score).toBeGreaterThan(plain.byProfile.get("dan")!.get(id)!.m.score);
+    expect(model.scored("dan")!.get(id)!.m.score).toBeGreaterThan(plain.scored("dan")!.get(id)!.m.score);
   });
 });
 

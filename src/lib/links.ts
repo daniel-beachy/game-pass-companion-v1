@@ -1,4 +1,4 @@
-import type { Game } from "./types";
+import type { ListGame } from "./types";
 
 const enc = encodeURIComponent;
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -10,7 +10,7 @@ export interface LinkItem {
   group: "watch" | "reviews" | "play" | "track";
 }
 
-export function gameLinks(g: Game): LinkItem[] {
+export function gameLinks(g: ListGame): LinkItem[] {
   const t = g.title.replace(/\s*\(Game Preview\)/i, "");
   const out: LinkItem[] = [
     { group: "play", label: "Xbox store page", href: `https://www.xbox.com/en-US/games/store/${slugify(t)}/${g.id}`, hint: "Official page, editions, add-ons" },

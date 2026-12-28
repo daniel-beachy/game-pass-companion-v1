@@ -1,8 +1,17 @@
+import { split } from "../lib/split";
 import raw from "./fixture.json";
 import { DEFAULT_PROFILES, type Profile } from "../lib/profiles";
 import type { BackloggdFile, CatalogFile, Game } from "../lib/types";
 
 export const { catalog, backloggd } = raw as unknown as { catalog: CatalogFile; backloggd: BackloggdFile };
+
+/** What the site loads, made the way the build makes it. */
+export const { list, details } = split({
+  catalog,
+  blurbs: { [`${catalog.games[0].id}:couch`]: { text: "Why it suits.", caveat: "Why it might not.", generatedAt: "" } },
+  backloggd,
+  blurbStatus: null,
+});
 
 /** The first game whose title starts with this. A copy, so a test can change it. */
 export function game(title: string, patch: Partial<Game> = {}): Game {

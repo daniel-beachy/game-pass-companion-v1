@@ -1,7 +1,6 @@
 import type { AppData, SettingsApi } from "../state";
-import { openGame } from "../state";
 import { fitsFor, type Model } from "../model";
-import { CouchBadge, Empty, MatchPill, Platforms, Poster, Section, fmtDate, relDays } from "../components/bits";
+import { CouchBadge, Empty, MatchPill, Platforms, Poster, Section, fmtDate, opens, relDays } from "../components/bits";
 
 export function Coming({ data, model, api }: { data: AppData; model: Model; api: SettingsApi }) {
   const p = api.active;
@@ -22,10 +21,10 @@ export function Coming({ data, model, api }: { data: AppData; model: Model; api:
           </h3>
           <div className="rows">
             {list.map((g) => {
-              const s = model.byProfile.get(p.id)?.get(g.id);
+              const s = model.scored(p.id)?.get(g.id);
               const fits = fitsFor(model, api.profiles, g.id);
               return (
-                <button key={g.id} className="row" onClick={() => openGame(g.id)}>
+                <button key={g.id} className="row" {...opens(g.id)}>
                   <Poster g={g} small first={games.indexOf(g) < 4} />
                   <div className="row-main">
                     <div className="row-title">

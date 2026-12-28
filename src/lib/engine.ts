@@ -1,5 +1,5 @@
 // Recommendation + "should I start this?" logic. Pure functions, shared by the app and the digest.
-import type { BackloggdFile, Game, Seed } from "./types";
+import type { BackloggdFile, ListGame, Seed } from "./types";
 import type { Profile } from "./profiles";
 import { tagLabel } from "./tags";
 
@@ -35,7 +35,7 @@ export function backlogIndex(bl: BackloggdFile | null) {
 const baseSlug = (s: string) => s.replace(/--\d+$/, "");
 
 /** Does this game fit how the profile plays at all? */
-export function eligible(g: Game, p: Profile, players = p.players): { ok: boolean; why?: string } {
+export function eligible(g: ListGame, p: Profile, players = p.players): { ok: boolean; why?: string } {
   if (p.dealbreakers.some((t) => g.tags.includes(t))) return { ok: false, why: "dealbreaker" };
   if (g.igdb && p.skip?.some((s) => baseSlug(s) === baseSlug(g.igdb!.slug))) return { ok: false, why: "skipped" };
   switch (p.kind) {
@@ -85,7 +85,7 @@ export function seedsFor(p: Profile, seeds: Record<string, Seed>, bl: BackloggdF
   return out;
 }
 
-export function scoreGame(g: Game, p: Profile, seeds: { seed: Seed; weight: number }[], blIndex?: Map<number, BacklogStatus>): Match {
+export function scoreGame(g: ListGame, p: Profile, seeds: { seed: Seed; weight: number }[], blIndex?: Map<number, BacklogStatus>): Match {
   const tags = new Set(g.tags);
   // 1. Stated likes and dislikes
   let taste = 0;
@@ -166,7 +166,7 @@ export function relabel(ms: Match[]) {
   for (const m of ms) m.label = m.score >= great ? "Great match" : m.score >= good ? "Good match" : m.score >= maybe ? "Worth a look" : "Probably not";
 }
 
-function explain(g: Game, p: Profile, favs: string[], shared: string[], cautions: string[], bl?: BacklogStatus) {
+function explain(g: ListGame, p: Profile, favs: string[], shared: string[], cautions: string[], bl?: BacklogStatus) {
   const parts: string[] = [];
   const traits = shared.map(plain);
   if (favs.length && traits.length) parts.push(`Shares ${list(traits.slice(0, 3))} with ${list(favs)}.`);
@@ -187,7 +187,7 @@ const plain = (t: string) => lower(tagLabel(t));
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
 
 /** 0-100 blend of critic and Steam user scores, or null when there isn't enough data. */
-export function quality(g: Game): number | null {
+export function quality(g: ListGame): number | null {
   const vals: number[] = [];
   if (g.igdb?.criticScore && g.igdb.criticCount >= 3) vals.push(g.igdb.criticScore);
   const st = steamScore(g);
@@ -195,7 +195,7 @@ export function quality(g: Game): number | null {
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
 }
 
-export function steamScore(g: Game): { pct: number; total: number; label: string } | null {
+export function steamScore(g: ListGame): { pct: number; total: number; label: string } | null {
   if (!g.steam) return null;
   const total = g.steam.positive + g.steam.negative;
   if (total < 20) return null;
@@ -224,7 +224,7 @@ export function daysUntil(iso: string | null, now = Date.now()) {
   return iso ? Math.max(0, Math.ceil((Date.parse(iso) - now) / DAY)) : null;
 }
 
-export function verdict(g: Game, pace: number, goal: "main" | "complete" = "main", now = Date.now()): Verdict {
+export function verdict(g: ListGame, pace: number, goal: "main" | "complete" = "main", now = Date.now()): Verdict {
   const daysLeft = daysUntil(g.exitDate, now) ?? 0;
   const hoursAvailable = Math.round(((daysLeft / 7) * pace) * 10) / 10;
   const need = goal === "complete" ? g.ttb?.complete ?? g.ttb?.main ?? null : g.ttb?.main ?? null;

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { Game } from "../lib/types";
+import type { ListGame } from "../lib/types";
 import type { Match, Verdict } from "../lib/engine";
 import { daysUntil, fmtH } from "../lib/engine";
 import { POSTER_WIDTHS, hideBroken, sized, srcSet } from "../lib/images";
-import { openGame } from "../state";
+import { loadDetails, openGame } from "../state";
 
 export const fmtDate = (iso: string | null, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
   iso ? new Date(iso).toLocaleDateString("en-US", opts) : "TBA";
@@ -40,7 +40,7 @@ export function Icon({ name, size = 16 }: { name: "tv" | "pc" | "cloud" | "users
   );
 }
 
-export function Platforms({ g }: { g: Game }) {
+export function Platforms({ g }: { g: ListGame }) {
   const items: [boolean, "tv" | "pc" | "cloud" | "handheld", string][] = [
     [g.platforms.console, "tv", "Console"],
     [g.platforms.pc, "pc", "PC"],
@@ -57,7 +57,7 @@ export function Platforms({ g }: { g: Game }) {
   );
 }
 
-export function CouchBadge({ g }: { g: Game }) {
+export function CouchBadge({ g }: { g: ListGame }) {
   const c = g.couch;
   if (!c.supported) return null;
   const conf = c.confidence === "conflict" ? " conflict" : c.confidence === "single" ? " single" : "";
@@ -106,8 +106,8 @@ export function TimeBar({ v }: { v: Verdict }) {
  * A cover. The title card sits underneath and shows by itself when the image is slow (see
  * .poster-fallback in index.css) or fails.
  */
-export function Poster({ g, small = false, first = false }: { g: Game; small?: boolean; first?: boolean }) {
-  const src = g.images.poster ?? g.images.tile ?? g.images.hero;
+export function Poster({ g, small = false, first = false }: { g: ListGame; small?: boolean; first?: boolean }) {
+  const src = g.images.poster;
   return (
     <div className={small ? "poster sm" : "poster"}>
       <span className={src ? "poster-fallback late" : "poster-fallback"} aria-hidden="true">
@@ -130,9 +130,15 @@ export function Poster({ g, small = false, first = false }: { g: Game; small?: b
   );
 }
 
-export function GameCard({ g, match, extra, first }: { g: Game; match?: Match; extra?: ReactNode; first?: boolean }) {
+/** Opens a game, and starts loading its details as soon as someone looks like they will. */
+export const opens = (id: string) => {
+  const early = () => void loadDetails(id).catch(() => {});
+  return { onClick: () => openGame(id), onPointerEnter: early, onPointerDown: early, onFocus: early };
+};
+
+export function GameCard({ g, match, extra, first }: { g: ListGame; match?: Match; extra?: ReactNode; first?: boolean }) {
   return (
-    <button className="card" onClick={() => openGame(g.id)} aria-label={`${g.title}. ${match?.label ?? ""}`}>
+    <button className="card" {...opens(g.id)} aria-label={`${g.title}. ${match?.label ?? ""}`}>
       <Poster g={g} first={first} />
       <div className="card-body">
         <div className="card-title">{g.title}</div>

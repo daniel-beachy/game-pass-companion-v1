@@ -68,6 +68,40 @@ export interface CatalogFile {
   warnings: string[];
 }
 
+/** What the lists, filters and scoring need. A full Game fits this too, for the scripts. */
+export interface ListGame
+  extends Pick<Game, "id" | "title" | "developer" | "platforms" | "entryDate" | "exitDate" | "status" | "gamePreview" | "announced" | "online" | "singlePlayer" | "adjustableDifficulty" | "ttb" | "steam" | "tags" | "franchises" | "similarIgdb"> {
+  images: Pick<Game["images"], "poster">;
+  couch: Omit<CouchInfo, "sources" | "note">;
+  igdb: Omit<NonNullable<Game["igdb"]>, "userScore"> | null;
+  /** Leaving games only */
+  price?: Game["price"];
+  /** Coming games only */
+  description?: string;
+}
+
+/** The rest, loaded when a game is opened. */
+export interface GameDetails extends Pick<Game, "publisher" | "releaseDate" | "description" | "catalogs" | "price" | "accessibility"> {
+  hero: string | null;
+  couchNote: string | null;
+  couchSources: CouchInfo["sources"];
+  /** Claude's notes, by profile id */
+  blurbs: Record<string, Pick<Blurb, "text" | "caveat">>;
+}
+
+export interface BlurbStatus {
+  pending: number;
+  written: number;
+  checkedAt: string;
+}
+
+export interface ListFile extends Omit<CatalogFile, "games"> {
+  games: ListGame[];
+  backloggd: BackloggdFile | null;
+  blurbStatus: BlurbStatus | null;
+  blurbCount: number;
+}
+
 export interface BacklogdEntry {
   igdbId: number;
   slug: string;

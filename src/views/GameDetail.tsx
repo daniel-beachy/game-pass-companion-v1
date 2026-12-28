@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { AppData, SettingsApi } from "../state";
-import { closeGame } from "../state";
+import { closeGame, useDetails } from "../state";
 import type { Model } from "../model";
 import { fmtH, quality, steamScore, verdict } from "../lib/engine";
 import { gameLinks, type LinkItem } from "../lib/links";
@@ -25,6 +25,7 @@ const CONFIDENCE: Record<string, string> = {
 
 export function GameDetail({ id, data, model, api }: { id: string; data: AppData; model: Model; api: SettingsApi }) {
   const g = data.catalog.games.find((x) => x.id === id);
+  const { d, failed, retry } = useDetails(id);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
   const q = quality(g);
   const st = steamScore(g);
   const links = gameLinks(g);
-  const hero = g.images.hero ?? g.images.titledHero ?? g.images.tile ?? g.images.poster;
+  const hero = d?.hero;
   const c = g.couch;
 
   return (
@@ -75,12 +76,12 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
             {g.title}
           </h2>
           <p className="muted small">
-            {[g.developer, g.publisher !== g.developer ? g.publisher : null, g.releaseDate ? new Date(g.releaseDate).getFullYear() : null].filter(Boolean).join(" · ")}
+            {[g.developer, d && d.publisher !== g.developer ? d.publisher : null, d?.releaseDate ? new Date(d.releaseDate).getFullYear() : null].filter(Boolean).join(" · ")}
           </p>
           <div className="card-meta gd-meta">
             <Platforms g={g} />
             <CouchBadge g={g} />
-            {g.catalogs.includes("eaplay") ? <span className="badge">EA Play</span> : g.catalogs.includes("ubisoft") ? <span className="badge">Ubisoft+</span> : null}
+            {d?.catalogs.includes("eaplay") ? <span className="badge">EA Play</span> : d?.catalogs.includes("ubisoft") ? <span className="badge">Ubisoft+</span> : null}
             {g.gamePreview ? <span className="flag">Game Preview</span> : null}
             {bl?.playing ? <span className="flag hot">You're playing this</span> : bl?.played ? <span className="flag">Played{bl.rating ? ` · ${bl.rating / 2}★` : ""}</span> : bl?.backlog ? <span className="flag hot">On your backlog</span> : bl?.wishlist ? <span className="flag hot">On your wishlist</span> : null}
           </div>
@@ -90,14 +91,23 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
 
           {g.announced ? <p className="small caveat">{g.announced}</p> : null}
 
-          <div className="gd-grid">
+          {failed ? (
+            <p className="small caveat" role="status">
+              The notes, sources and store details didn't load.{" "}
+              <button className="link-btn inline" onClick={retry}>
+                Try again
+              </button>
+            </p>
+          ) : null}
+
+          <div className="gd-grid" aria-busy={!d && !failed}>
             <div className="gd-col">
               <h3>For each of you</h3>
               <ul className="gd-profiles">
                 {api.profiles.map((x) => {
-                  const s = model.byProfile.get(x.id)?.get(g.id);
+                  const s = model.scored(x.id)?.get(g.id);
                   if (!s) return null;
-                  const blurb = data.blurbs[`${g.id}:${x.id}`];
+                  const blurb = d?.blurbs[x.id];
                   return (
                     <li key={x.id} className={x.id === p.id ? "current" : ""}>
                       <div className="gdp-head">
@@ -106,7 +116,8 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
                       </div>
                       {s.fits ? (
                         <>
-                          <p className="small">{blurb?.text ?? s.m.reason}</p>
+                          {/* Wait for the written note rather than swap the text under the reader */}
+                          <p className="small">{d || failed ? (blurb?.text ?? s.m.reason) : "…"}</p>
                           {blurb?.caveat ? <p className="small caveat">{blurb.caveat}</p> : null}
                         </>
                       ) : (
@@ -139,10 +150,10 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
                   </strong>{" "}
                   <span className={"conf " + c.confidence}>{CONFIDENCE[c.confidence]}</span>
                 </p>
-                {c.note ? <p className="small">{c.note}</p> : null}
-                {c.sources.length ? (
+                {d?.couchNote ? <p className="small">{d.couchNote}</p> : null}
+                {d?.couchSources.length ? (
                   <ul className="sources small">
-                    {c.sources.map((s) => (
+                    {d.couchSources.map((s) => (
                       <li key={s.name}>
                         <span className="muted">{s.name}:</span> {s.says}
                       </li>
@@ -191,24 +202,24 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
                 {st ? `${st.label} on Steam (${st.total.toLocaleString()} reviews).` : ""}
               </p>
 
-              {g.price ? (
+              {d?.price ? (
                 <p className="small price">
-                  {g.price.sale ? (
+                  {d.price.sale ? (
                     <>
-                      To keep it: <strong>${g.price.sale.toFixed(2)}</strong> <s>${g.price.msrp.toFixed(2)}</s> right now.
+                      To keep it: <strong>${d.price.sale.toFixed(2)}</strong> <s>${d.price.msrp.toFixed(2)}</s> right now.
                     </>
                   ) : (
-                    <>To keep it: ${g.price.msrp.toFixed(2)}. Members usually get a discount on games in the catalog, often up to 20%.</>
+                    <>To keep it: ${d.price.msrp.toFixed(2)}. Members usually get a discount on games in the catalog, often up to 20%.</>
                   )}
                 </p>
               ) : null}
 
-              {g.adjustableDifficulty || g.accessibility.length ? (
+              {g.adjustableDifficulty || d?.accessibility.length ? (
                 <>
                   <h3>Difficulty and accessibility</h3>
                   <p className="small">
                     {g.adjustableDifficulty ? "Has adjustable difficulty. " : ""}
-                    {g.accessibility.length ? g.accessibility.slice(0, 8).join(", ") + (g.accessibility.length > 8 ? "…" : "") : ""}
+                    {d?.accessibility.length ? d.accessibility.slice(0, 8).join(", ") + (d.accessibility.length > 8 ? "…" : "") : ""}
                   </p>
                 </>
               ) : null}
@@ -244,10 +255,10 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
             </div>
           </div>
 
-          {g.description ? (
+          {d?.description ? (
             <details className="gd-desc">
               <summary>Store description</summary>
-              <p className="small">{g.description}</p>
+              <p className="small">{d.description}</p>
             </details>
           ) : null}
         </div>

@@ -35,7 +35,7 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
     return [...c.entries()].filter(([, n]) => n >= 4).sort((a, b) => b[1] - a[1]).map(([t]) => t);
   }, [data]);
 
-  const scored = model.byProfile.get(p.id)!;
+  const scored = model.scored(p.id)!;
   const row = firstRow();
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();

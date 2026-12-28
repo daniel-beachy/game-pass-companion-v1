@@ -162,7 +162,7 @@ function BackloggdImport({ data, api }: { data: AppData; api: SettingsApi }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const link = useRef<HTMLAnchorElement>(null);
-  const current = api.settings.backloggd ?? data.backloggd;
+  const current = api.settings.backloggd ?? data.catalog.backloggd;
   // React strips javascript: URLs from href, so set it directly.
   useEffect(() => {
     link.current?.setAttribute("href", BOOKMARKLET);
@@ -268,8 +268,8 @@ function Backup({ api }: { api: SettingsApi }) {
 const NOTES_WORKFLOW = "https://github.com/daniel-beachy/game-pass-companion-v1/actions/workflows/blurbs.yml";
 
 function ClaudeNotes({ data }: { data: AppData }) {
-  const st = data.blurbStatus;
-  const written = Object.keys(data.blurbs).length;
+  const st = data.catalog.blurbStatus;
+  const written = data.catalog.blurbCount;
   return (
     <Section title="Claude notes" sub="Short “why this game” notes written by Claude (Sonnet 5.5) on Dan's Pro plan. The nightly update writes up to 30 that are missing or whose game changed, and only calls Claude when there's something to write.">
       <p className="small">
