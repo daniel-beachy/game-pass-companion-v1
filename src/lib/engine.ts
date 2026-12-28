@@ -152,26 +152,33 @@ export function scoreGame(g: ListGame, p: Profile, seeds: { seed: Seed; weight: 
   const likeFavorites = near.map((x) => x.title);
   const sharedTags = (near.length ? common : byLike(liked.map(([t]) => t))).slice(0, 4);
 
-  return { score, label, likeFavorites, sharedTags, cautions, backlog: bl, reason: explain(g, p, likeFavorites, sharedTags, cautions, bl), short: brief(likeFavorites, sharedTags) };
+  return { score, label, likeFavorites, sharedTags, cautions, backlog: bl, reason: explain(g, p, likeFavorites, sharedTags, cautions, bl), short: likeness(g, p, likeFavorites.slice(0, 1), sharedTags, 2) };
 }
 
 /**
  * Labels are relative within a profile's eligible games, so "Great match" stays rare even when
- * a profile's tastes overlap with much of the catalog. The fixed floors still apply.
+ * a profile's tastes overlap with much of the catalog. The fixed floors still apply, and with only
+ * a few games to choose from (six players on one couch) they apply alone.
  */
 export function relabel(ms: Match[]) {
   const sorted = ms.map((m) => m.score).sort((a, b) => b - a);
   const at = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] ?? 100;
-  const great = Math.max(72, at(0.08));
-  const good = Math.max(60, at(0.25));
-  const maybe = Math.max(48, at(0.5));
+  const many = ms.length >= 30;
+  const great = Math.max(72, many ? at(0.08) : 0);
+  const good = Math.max(60, many ? at(0.25) : 0);
+  const maybe = Math.max(48, many ? at(0.5) : 0);
   for (const m of ms) m.label = m.score >= great ? "Great match" : m.score >= good ? "Good match" : m.score >= maybe ? "Worth a look" : "Probably not";
 }
 
-function brief(favs: string[], shared: string[]) {
-  const traits = shared.slice(0, 2).map(plain);
-  if (favs.length) return traits.length ? `${capital(list(traits))}, like ${favs[0]}` : `In the vein of ${favs[0]}`;
-  return traits.length ? `${capital(list(traits))}, which you like` : "";
+/** Stated likes to fall back on when nothing more telling matches: "online co-op", "action". */
+const plainLikes = (g: ListGame, p: Profile) => g.tags.filter((t) => (p.likes[t] ?? 0) >= 2 && !p.avoid[t]).sort((a, b) => p.likes[b] - p.likes[a]);
+
+/** "Like Stardew Valley (cute, simulation)", or what it shares with the stated likes, or that there's little. */
+function likeness(g: ListGame, p: Profile, favs: string[], shared: string[], n: number) {
+  const traits = (shared.length ? shared : favs.length ? [] : plainLikes(g, p)).slice(0, n).map(plain).join(", ");
+  if (favs.length) return `Like ${list(favs)}${traits ? ` (${traits})` : ""}`;
+  if (traits) return `On your likes list: ${traits}`;
+  return (quality(g) ?? 0) >= 80 ? "Well reviewed, but little like your favorites" : "Little like your favorites";
 }
 
 /** Why a game was left out for a profile, in words. */
@@ -203,12 +210,9 @@ export function whyNot(g: ListGame, p: Profile): string {
 
 function explain(g: ListGame, p: Profile, favs: string[], shared: string[], cautions: string[], bl?: BacklogStatus) {
   const parts: string[] = [];
-  const traits = shared.map(plain);
-  if (favs.length && traits.length) parts.push(`${capital(list(traits.slice(0, 3)))}, like ${list(favs)}.`);
-  else if (favs.length) parts.push(`In the same vein as ${list(favs)}.`);
-  else if (traits.length) parts.push(`${capital(list(traits.slice(0, 3)))}, which you like.`);
-  else parts.push("Few overlaps with your favorites.");
+  parts.push(`${likeness(g, p, favs, shared, 3)}.`);
   if ((p.kind === "couch" || p.kind === "party") && g.couch.max) parts.push(`Up to ${g.couch.max} on one console${g.couch.splitScreen ? " (split-screen)" : ""}.`);
+  if ((p.kind === "couch" || p.kind === "party") && g.couch.confidence === "conflict") parts.push("Sources disagree about local play, so check first.");
   if (p.wantsEasyModes && g.adjustableDifficulty) parts.push("Has adjustable difficulty.");
   if (bl?.wishlist) parts.push("It's on your Backloggd wishlist.");
   else if (bl?.backlog) parts.push("It's on your Backloggd backlog.");
@@ -219,7 +223,6 @@ function explain(g: ListGame, p: Profile, favs: string[], shared: string[], caut
 // "Story rich" -> "story rich", but RPG and LEGO stay as they are.
 const lower = (label: string) => label.replace(/\b[A-Z][a-z]/g, (m) => m.toLowerCase());
 const plain = (t: string) => lower(tagLabel(t));
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
 
 /** 0-100 blend of critic and Steam user scores, or null when there isn't enough data. */

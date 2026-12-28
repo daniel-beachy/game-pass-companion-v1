@@ -70,6 +70,10 @@ describe("scoring", () => {
     relabel(ms);
     const n = (l: string) => ms.filter((m) => m.label === l).length;
     expect([n("Great match"), n("Good match"), n("Worth a look")]).toEqual([9, 17, 25]);
+    // Few games to choose from: the best of them aren't "probably not" for being outnumbered.
+    const few = [{ score: 73 }, { score: 61 }, { score: 50 }, { score: 49 }] as Match[];
+    relabel(few);
+    expect(few.map((m) => m.label)).toEqual(["Great match", "Good match", "Worth a look", "Worth a look"]);
     const low = [{ score: 40 }, { score: 30 }] as Match[];
     relabel(low);
     expect(low.map((m) => m.label)).toEqual(["Probably not", "Probably not"]);
@@ -78,29 +82,40 @@ describe("scoring", () => {
 
 describe("the reason line", () => {
   const key = Object.fromEntries(Object.entries(TAG_LABELS).map(([k, v]) => [v.toLowerCase(), k]));
-  const tagsIn = (s: string) => s.split(/, | and /).map((x) => key[x.toLowerCase()]);
+  const tagsIn = (s: string) => s.split(", ").map((x) => key[x.toLowerCase()]);
 
   it("only names traits that are really shared, or really liked", () => {
+    let checked = 0;
     for (const id of ["couch", "party", "dan", "online", "taylor"]) {
       const p = profile(id);
       const seeds = seedsFor(p, catalog.seeds, backloggd);
       for (const g of catalog.games) {
         const m = scoreGame(g, p, seeds);
-        const shares = m.likeFavorites.length ? m.reason.match(/^(.*?), like /) : null;
-        for (const t of shares ? tagsIn(shares[1]) : []) {
-          expect(g.tags).toContain(t);
-          for (const f of m.likeFavorites) expect(seeds.find((s) => s.seed.title === f)!.seed.tags).toContain(t);
+        for (const line of [m.reason, m.short]) {
+          const shares = line.match(/^Like .*? \(([^)]*)\)/);
+          for (const t of shares ? tagsIn(shares[1]) : []) {
+            checked++;
+            expect(g.tags).toContain(t);
+            for (const f of line === m.short ? m.likeFavorites.slice(0, 1) : m.likeFavorites) expect(seeds.find((s) => s.seed.title === f)!.seed.tags).toContain(t);
+          }
+          const liked = line.match(/^On your likes list: ([^.]*)/);
+          for (const t of liked ? tagsIn(liked[1]) : []) expect(++checked && Object.keys(p.likes)).toContain(t);
         }
-        const hits = m.reason.match(/^(.*?), which you like/);
-        for (const t of hits ? tagsIn(hits[1]) : []) expect(Object.keys(p.likes)).toContain(t);
+        expect(m.short).not.toBe("");
       }
     }
+    expect(checked).toBeGreaterThan(100);
   });
   it("doesn't praise a game for something it also warns about", () => {
     const p = profile("couch", { likes: { cute: 3, difficult: 1 }, favorites: [] });
     const r = score("Overcooked", p).reason;
-    expect(r).toMatch(/^Cute, which you like\./);
+    expect(r).toMatch(/^On your likes list: cute\./);
     expect(r).toContain("Heads up: difficult.");
+  });
+  it("says when the sources disagree about local play", () => {
+    const g = game("Overcooked");
+    const m = scoreGame({ ...g, couch: { ...g.couch, confidence: "conflict" } }, profile("couch"), []);
+    expect(m.reason).toContain("Sources disagree about local play");
   });
   it("mentions seats for couch profiles and keeps RPG in capitals", () => {
     expect(score("It Takes Two").reason).toContain("Up to 2 on one console (split-screen).");

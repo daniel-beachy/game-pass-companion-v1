@@ -52,8 +52,9 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
     let list = [...scored.values()].filter(({ g, fits, m }) => {
-      if (fitOnly && !fits) return false;
-      if (api.settings.hidePlayed && m.backlog?.played) return false;
+      // Someone typing a title wants that game, whether or not it fits or has been played.
+      if (!needle && fitOnly && !fits) return false;
+      if (!needle && api.settings.hidePlayed && m.backlog?.played) return false;
       if (needle && !(g.title.toLowerCase().includes(needle) || g.developer.toLowerCase().includes(needle))) return false;
       if (status !== "all" && g.status !== status) return false;
       if (platform !== "any" && !g.platforms[platform]) return false;
@@ -65,7 +66,7 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
       return true;
     });
     const by: Record<Sort, (a: (typeof list)[number], b: (typeof list)[number]) => number> = {
-      match: (a, b) => b.m.score - a.m.score,
+      match: (a, b) => Number(b.fits) - Number(a.fits) || b.m.score - a.m.score,
       quality: (a, b) => (quality(b.g) ?? 0) - (quality(a.g) ?? 0),
       newest: (a, b) => (b.g.entryDate ?? "").localeCompare(a.g.entryDate ?? ""),
       shortest: (a, b) => (a.g.ttb?.main ?? 999) - (b.g.ttb?.main ?? 999),
@@ -146,12 +147,12 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
       </p>
       {results.length ? (
         <div className="grid">
-          {results.slice(0, 120).map(({ g, m }, i) => (
-            <GameCard key={g.id} g={g} match={m} first={i < row} extra={g.status !== "available" ? <span className={"mono date-chip" + (g.status === "leaving" ? " warn" : "")}>{g.status === "leaving" ? `Leaves ${fmtDate(g.exitDate)}` : `Arrives ${fmtDate(g.entryDate)}`}</span> : null} />
+          {results.slice(0, 120).map(({ g, m, fits }, i) => (
+            <GameCard key={g.id} g={g} match={fits ? m : undefined} first={i < row} extra={<>{fits ? null : <span className="match no">Doesn't fit {p.name}</span>}{g.status !== "available" ? <span className={"mono date-chip" + (g.status === "leaving" ? " warn" : "")}>{g.status === "leaving" ? `Leaves ${fmtDate(g.exitDate)}` : `Arrives ${fmtDate(g.entryDate)}`}</span> : null}</>} />
           ))}
         </div>
       ) : (
-        <Empty>Nothing matches all of those filters. Try removing a tag or turning off “Only games that fit”.</Empty>
+        <Empty>{q.trim() && !active ? "No game or studio in the catalog has that in its name." : "Nothing matches all of those filters. Clear them, or remove one."}</Empty>
       )}
       {results.length > 120 ? <p className="muted small">Showing the first 120. Narrow the filters to see the rest.</p> : null}
     </Section>

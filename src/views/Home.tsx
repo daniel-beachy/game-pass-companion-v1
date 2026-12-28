@@ -16,8 +16,9 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
 
   // At most two from any one series, so a big franchise doesn't fill the list.
   const perSeries = new Map<string, number>();
-  const picks = all
-    .filter((s) => s.g.status !== "coming" && !s.m.backlog?.backlog && !s.m.backlog?.wishlist && !s.m.backlog?.playing)
+  const available = all.filter((s) => s.g.status !== "coming" && s.m.label !== "Probably not");
+  const picks = available
+    .filter((s) => !s.m.backlog?.backlog && !s.m.backlog?.wishlist && !s.m.backlog?.playing)
     .filter((s) => {
       const f = s.g.franchises[0];
       if (!f) return true;
@@ -25,6 +26,9 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
       return perSeries.get(f)! <= 2;
     })
     .slice(0, 18);
+  // Don't open with a game that may not have couch play at all.
+  const sure = picks.filter((s) => (p.kind !== "couch" && p.kind !== "party") || s.g.couch.confidence !== "conflict");
+  const start = (sure.length ? sure : picks).slice(0, 6);
   // Each game shows up once: what's among the picks isn't repeated further down, unless it's leaving.
   const shown = new Set(picks);
   const byDate = (k: "exitDate" | "entryDate") => (a: Scored, b: Scored) => (a.g[k] ?? "9").localeCompare(b.g[k] ?? "9");
@@ -39,10 +43,10 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
     <div className="home">
       {picks.length ? (
         <>
-          <StartHere key={p.id} picks={picks.slice(0, 6)} p={p} />
+          <StartHere key={p.id} picks={start} p={p} />
           <Section title="More top picks" sub={pickSub(p)} action={<button className="link-btn" onClick={() => go("browse")}>Browse with filters</button>}>
             <div className="grid short">
-              {picks.slice(1, 13).map((s, i) => (
+              {picks.filter((s) => s !== start[0]).slice(0, 12).map((s, i) => (
                 <GameCard key={s.g.id} g={s.g} match={s.m} first={i < firstRow()} />
               ))}
             </div>
@@ -137,9 +141,16 @@ function StartHere({ picks, p }: { picks: Scored[]; p: Profile }) {
   const { g, m } = picks[i % picks.length];
   return (
     <section className="start" aria-labelledby="start-title">
+      <div className="start-head">
+        <p className="start-kicker">{i % picks.length === 0 ? "Start here" : `Or this: ${(i % picks.length) + 1} of ${picks.length}`}</p>
+        {picks.length > 1 ? (
+          <button className="btn ghost" onClick={() => setI(i + 1)}>
+            Show another
+          </button>
+        ) : null}
+      </div>
       <Poster g={g} first wide />
       <div className="start-body" aria-live="polite">
-        <p className="start-kicker">{i % picks.length === 0 ? "Start here" : `Or this, pick ${(i % picks.length) + 1} of ${picks.length}`}</p>
         <h2 id="start-title">{g.title}</h2>
         <div className="card-meta">
           <MatchPill m={m} />
@@ -148,16 +159,9 @@ function StartHere({ picks, p }: { picks: Scored[]; p: Profile }) {
           <Platforms g={g} />
         </div>
         <p className="start-why">{m.reason}</p>
-        <div className="btn-row">
-          <button className="btn" {...opens(g.id)}>
-            {p.kind === "solo" ? "Should I play it?" : "Should we play it?"}
-          </button>
-          {picks.length > 1 ? (
-            <button className="btn ghost" onClick={() => setI(i + 1)}>
-              Show another
-            </button>
-          ) : null}
-        </div>
+        <button className="btn" {...opens(g.id)}>
+          {p.kind === "solo" ? "Should I play it?" : "Should we play it?"}
+        </button>
       </div>
     </section>
   );

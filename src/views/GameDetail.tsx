@@ -120,7 +120,7 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
                       {s.fits ? (
                         <>
                           {/* Wait for the written note rather than swap the text under the reader */}
-                          <p className="small">{d || failed ? (blurb?.text ?? s.m.reason) : "…"}</p>
+                          <p className="small">{d || failed ? (blurb?.text ?? (s.m.label === "Probably not" ? `A weak match overall. ${s.m.reason}` : s.m.reason)) : "…"}</p>
                           {blurb?.caveat ? <p className="small caveat">{blurb.caveat}</p> : null}
                         </>
                       ) : (
