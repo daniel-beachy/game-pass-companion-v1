@@ -295,6 +295,7 @@ input[type="range"] {
   color: var(--text-3);
 }
 .loading {
+  min-height: 100vh; /* keeps the footer from jumping when the games arrive */
   padding: 80px 0;
   text-align: center;
   color: var(--text-2);
@@ -435,6 +436,7 @@ input[type="range"] {
   overflow: hidden;
 }
 .poster img {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -449,6 +451,15 @@ input[type="range"] {
   text-align: center;
   font-family: var(--display);
   color: var(--text-2);
+}
+/* Under a cover that's still loading: a plain box at first, the title if it takes a while. */
+.poster-fallback.late {
+  animation: appear 0.3s 1.2s backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 .poster.sm {
   width: 72px;

@@ -26,7 +26,7 @@ export function Coming({ data, model, api }: { data: AppData; model: Model; api:
               const fits = fitsFor(model, api.profiles, g.id);
               return (
                 <button key={g.id} className="row" onClick={() => openGame(g.id)}>
-                  <Poster g={g} className="sm" />
+                  <Poster g={g} small first={games.indexOf(g) < 4} />
                   <div className="row-main">
                     <div className="row-title">
                       {g.title}

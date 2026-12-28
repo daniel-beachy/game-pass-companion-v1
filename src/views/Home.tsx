@@ -1,4 +1,5 @@
 import { daysUntil, verdict } from "../lib/engine";
+import { firstRow } from "../lib/images";
 import type { Profile } from "../lib/profiles";
 import type { AppData, SettingsApi } from "../state";
 import { go } from "../state";
@@ -32,6 +33,10 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
       ? ranked(model, { ...p, kind: "online" }, (s) => s.g.platforms.cloud && s.g.online.coop && s.g.online.crossPlatform && s.g.couch.supported !== true, hide).slice(0, 8)
       : [];
 
+  // The covers at the top of the page load first.
+  const lead = [leaving, coming, listed, fresh, picks].find((l) => l.length);
+  const top = new Set(lead?.slice(0, firstRow()));
+
   return (
     <div className="home">
       <Section
@@ -48,6 +53,7 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
                   key={s.g.id}
                   g={s.g}
                   match={s.m}
+                  first={top.has(s)}
                   extra={
                     <div className="leave-foot">
                       <span className="mono">Leaves {fmtDate(s.g.exitDate)} · {relDays(s.g.exitDate)}</span>
@@ -67,7 +73,7 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
         <Section title="Coming soon" sub="Joining Game Pass and likely to suit this profile." action={<button className="link-btn" onClick={() => go("coming")}>Everything coming</button>}>
           <div className="grid">
             {coming.map((s) => (
-              <GameCard key={s.g.id} g={s.g} match={s.m} extra={<span className="mono date-chip">{s.g.entryDate ? `${fmtDate(s.g.entryDate)} · ${relDays(s.g.entryDate)}` : "Date TBA"}</span>} />
+              <GameCard key={s.g.id} g={s.g} match={s.m} first={top.has(s)} extra={<span className="mono date-chip">{s.g.entryDate ? `${fmtDate(s.g.entryDate)} · ${relDays(s.g.entryDate)}` : "Date TBA"}</span>} />
             ))}
           </div>
         </Section>
@@ -77,7 +83,7 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
         <Section title="From your Backloggd" sub="On your backlog, wishlist or currently playing, and included with Game Pass right now.">
           <div className="grid">
             {listed.slice(0, 12).map((s) => (
-              <GameCard key={s.g.id} g={s.g} match={s.m} extra={s.g.status === "leaving" ? <span className="mono date-chip warn">Leaves {fmtDate(s.g.exitDate)}</span> : null} />
+              <GameCard key={s.g.id} g={s.g} match={s.m} first={top.has(s)} extra={s.g.status === "leaving" ? <span className="mono date-chip warn">Leaves {fmtDate(s.g.exitDate)}</span> : null} />
             ))}
           </div>
         </Section>
@@ -87,7 +93,7 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
         <Section title="New in the last month" sub="Recently added and a decent fit.">
           <div className="grid">
             {fresh.map((s) => (
-              <GameCard key={s.g.id} g={s.g} match={s.m} extra={<span className="mono date-chip">Added {fmtDate(s.g.entryDate)}</span>} />
+              <GameCard key={s.g.id} g={s.g} match={s.m} first={top.has(s)} extra={<span className="mono date-chip">Added {fmtDate(s.g.entryDate)}</span>} />
             ))}
           </div>
         </Section>
@@ -97,7 +103,7 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
         {picks.length ? (
           <div className="grid">
             {picks.map((s) => (
-              <GameCard key={s.g.id} g={s.g} match={s.m} />
+              <GameCard key={s.g.id} g={s.g} match={s.m} first={top.has(s)} />
             ))}
           </div>
         ) : (
@@ -112,7 +118,7 @@ export function Home({ data, model, api }: { data: AppData; model: Model; api: S
         >
           <div className="grid">
             {ownDevice.map((s) => (
-              <GameCard key={s.g.id} g={s.g} match={s.m} />
+              <GameCard key={s.g.id} g={s.g} match={s.m} first={top.has(s)} />
             ))}
           </div>
         </Section>

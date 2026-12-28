@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { AppData, SettingsApi } from "../state";
 import type { Model } from "../model";
 import { quality } from "../lib/engine";
+import { firstRow } from "../lib/images";
 import { tagLabel } from "../lib/tags";
 import { Empty, GameCard, Icon, Section, fmtDate } from "../components/bits";
 
@@ -35,6 +36,7 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
   }, [data]);
 
   const scored = model.byProfile.get(p.id)!;
+  const row = firstRow();
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
     let list = [...scored.values()].filter(({ g, fits, m }) => {
@@ -120,8 +122,8 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
       </p>
       {results.length ? (
         <div className="grid">
-          {results.slice(0, 120).map(({ g, m }) => (
-            <GameCard key={g.id} g={g} match={m} extra={g.status !== "available" ? <span className={"mono date-chip" + (g.status === "leaving" ? " warn" : "")}>{g.status === "leaving" ? `Leaves ${fmtDate(g.exitDate)}` : `Arrives ${fmtDate(g.entryDate)}`}</span> : null} />
+          {results.slice(0, 120).map(({ g, m }, i) => (
+            <GameCard key={g.id} g={g} match={m} first={i < row} extra={g.status !== "available" ? <span className={"mono date-chip" + (g.status === "leaving" ? " warn" : "")}>{g.status === "leaving" ? `Leaves ${fmtDate(g.exitDate)}` : `Arrives ${fmtDate(g.entryDate)}`}</span> : null} />
           ))}
         </div>
       ) : (

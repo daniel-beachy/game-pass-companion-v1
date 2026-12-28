@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Game } from "../lib/types";
 import type { Match, Verdict } from "../lib/engine";
 import { daysUntil, fmtH } from "../lib/engine";
+import { POSTER_WIDTHS, sized, srcSet } from "../lib/images";
 import { openGame } from "../state";
 
 export const fmtDate = (iso: string | null, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
@@ -101,19 +102,36 @@ export function TimeBar({ v }: { v: Verdict }) {
   );
 }
 
-export function Poster({ g, className = "" }: { g: Game; className?: string }) {
+/**
+ * A cover. The title card sits underneath and shows by itself when the image is slow (see
+ * .poster-fallback in index.css) or fails: a broken image with an empty alt draws nothing.
+ */
+export function Poster({ g, small = false, first = false }: { g: Game; small?: boolean; first?: boolean }) {
   const src = g.images.poster ?? g.images.tile ?? g.images.hero;
   return (
-    <div className={"poster " + className}>
-      {src ? <img src={`${src}?w=360&format=jpg`} alt="" loading="lazy" /> : <span className="poster-fallback">{g.title}</span>}
+    <div className={small ? "poster sm" : "poster"}>
+      <span className={src ? "poster-fallback late" : "poster-fallback"} aria-hidden="true">
+        {small ? g.title.slice(0, 1) : g.title}
+      </span>
+      {src ? (
+        <img
+          sizes={small ? "72px" : "(max-width: 640px) 46vw, 200px"}
+          srcSet={srcSet(src, POSTER_WIDTHS)}
+          src={sized(src, 360)}
+          alt=""
+          loading={first ? "eager" : "lazy"}
+          fetchPriority={first ? "high" : "auto"}
+          decoding="async"
+        />
+      ) : null}
     </div>
   );
 }
 
-export function GameCard({ g, match, extra }: { g: Game; match?: Match; extra?: ReactNode }) {
+export function GameCard({ g, match, extra, first }: { g: Game; match?: Match; extra?: ReactNode; first?: boolean }) {
   return (
     <button className="card" onClick={() => openGame(g.id)} aria-label={`${g.title}. ${match?.label ?? ""}`}>
-      <Poster g={g} />
+      <Poster g={g} first={first} />
       <div className="card-body">
         <div className="card-title">{g.title}</div>
         <div className="card-meta">

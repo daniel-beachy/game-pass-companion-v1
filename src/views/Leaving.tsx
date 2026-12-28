@@ -43,7 +43,7 @@ export function Leaving({ data, model, api }: { data: AppData; model: Model; api
                 const off = g.price?.sale && g.price.msrp ? Math.round(100 - (100 * g.price.sale) / g.price.msrp) : 0;
                 return (
                   <button key={g.id} className="row" onClick={() => openGame(g.id)}>
-                    <Poster g={g} className="sm" />
+                    <Poster g={g} small first={games.indexOf(g) < 4} />
                     <div className="row-main">
                       <div className="row-title">
                         {g.title}
