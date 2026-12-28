@@ -9,6 +9,30 @@ export interface Source {
   blurbStatus: BlurbStatus | null;
 }
 
+const TEN_YEARS = 10 * 365 * 864e5;
+/** Microsoft writes 9998-12-30 for "no date yet". */
+const realDate = (iso: string | null, now: number) => (iso && Date.parse(iso) - now < TEN_YEARS ? iso : null);
+
+/** "It Takes Two - Digital Version" is It Takes Two to everyone but the store. */
+export const plainTitle = (t: string) => t.replace(/\s*[-–:]?\s*\b(digital version|(digital )?standard edition|cross-gen (bundle|edition))\s*$/i, "").replace(/\s+[-–:]\s*$/, "").trim() || t;
+
+/**
+ * Tidies what the sources got wrong before anything is shown or scored. Hours past 150 are people
+ * logging years of play (Fortnite: 3,839 h), not a story's length; a game that isn't out has no hours
+ * yet, so any it has belong to an older game with the same name.
+ */
+export function tidy(g: Game, now: number): Game {
+  const unreleased = g.releaseDate && realDate(g.releaseDate, now) && Date.parse(g.releaseDate) > now;
+  return {
+    ...g,
+    title: plainTitle(g.title),
+    entryDate: realDate(g.entryDate, now),
+    releaseDate: realDate(g.releaseDate, now),
+    description: g.description.replace(/^[^\p{L}\p{N}"“'‘(¡¿]+/u, ""),
+    ttb: unreleased || (g.ttb?.main ?? 0) > 150 ? null : g.ttb,
+  };
+}
+
 export function toListGame(g: Game, seedIds: Set<number>): ListGame {
   const { supported, max, splitScreen, coop, confidence } = g.couch;
   return {
@@ -40,6 +64,7 @@ export function toListGame(g: Game, seedIds: Set<number>): ListGame {
 }
 
 export function split({ catalog, blurbs, backloggd, blurbStatus }: Source): { list: ListFile; details: Map<string, GameDetails> } {
+  const games = catalog.games.map((g) => tidy(g, Date.parse(catalog.generatedAt)));
   const seedIds = new Set(Object.values(catalog.seeds).map((s) => s.igdbId));
   const notes = new Map<string, GameDetails["blurbs"]>();
   for (const [key, b] of Object.entries(blurbs)) {
@@ -49,7 +74,7 @@ export function split({ catalog, blurbs, backloggd, blurbStatus }: Source): { li
   return {
     list: {
       generatedAt: catalog.generatedAt,
-      games: catalog.games.map((g) => toListGame(g, seedIds)),
+      games: games.map((g) => toListGame(g, seedIds)),
       seeds: catalog.seeds,
       stats: catalog.stats,
       warnings: catalog.warnings,
@@ -58,7 +83,7 @@ export function split({ catalog, blurbs, backloggd, blurbStatus }: Source): { li
       blurbCount: Object.keys(blurbs).length,
     },
     details: new Map(
-      catalog.games.map((g) => [
+      games.map((g) => [
         g.id,
         {
           publisher: g.publisher,

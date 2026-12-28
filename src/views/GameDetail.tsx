@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { AppData, SettingsApi } from "../state";
 import { closeGame, useDetails } from "../state";
 import type { Model } from "../model";
-import { fmtH, quality, steamScore, verdict } from "../lib/engine";
+import { fmtH, quality, steamScore, verdict, whyNot } from "../lib/engine";
 import { gameLinks, type LinkItem } from "../lib/links";
 import { HERO_WIDTHS, hideBroken, sized, srcSet } from "../lib/images";
 import { tagLabel } from "../lib/tags";
@@ -32,10 +32,13 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeGame();
     document.addEventListener("keydown", onKey);
     document.body.classList.add("modal-open");
+    const from = document.activeElement as HTMLElement | null;
     ref.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.classList.remove("modal-open");
+      // Back to the card it was opened from. The page behind is inert until after this runs.
+      requestAnimationFrame(() => from?.isConnected && from.focus());
     };
   }, [id]);
 
@@ -85,7 +88,7 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
             {g.gamePreview ? <span className="flag">Game Preview</span> : null}
             {bl?.playing ? <span className="flag hot">You're playing this</span> : bl?.played ? <span className="flag">Played{bl.rating ? ` · ${bl.rating / 2}★` : ""}</span> : bl?.backlog ? <span className="flag hot">On your backlog</span> : bl?.wishlist ? <span className="flag hot">On your wishlist</span> : null}
           </div>
-          <p className="gd-dates mono small">
+          <p className={"gd-dates mono small" + (g.status === "leaving" ? " warn" : "")}>
             {g.status === "coming" ? `Arrives ${fmtDate(g.entryDate, { month: "long", day: "numeric" })} · ${relDays(g.entryDate)}` : g.status === "leaving" ? `Leaves ${fmtDate(g.exitDate, { month: "long", day: "numeric" })} · ${relDays(g.exitDate)}` : g.entryDate ? `On Game Pass since ${fmtDate(g.entryDate, { month: "short", day: "numeric", year: "numeric" })}` : "On Game Pass"}
           </p>
 
@@ -121,7 +124,7 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
                           {blurb?.caveat ? <p className="small caveat">{blurb.caveat}</p> : null}
                         </>
                       ) : (
-                        <p className="small muted">{s.m.cautions[0] ?? s.m.reason}</p>
+                        <p className="small muted">{whyNot(g, x)}</p>
                       )}
                     </li>
                   );

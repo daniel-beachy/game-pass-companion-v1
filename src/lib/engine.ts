@@ -66,6 +66,7 @@ export interface Match {
   cautions: string[];
   backlog?: BacklogStatus;
   reason: string; // one plain sentence
+  short: string; // the same in a few words, for a card
 }
 
 export function seedsFor(p: Profile, seeds: Record<string, Seed>, bl: BackloggdFile | null): { seed: Seed; weight: number }[] {
@@ -151,7 +152,7 @@ export function scoreGame(g: ListGame, p: Profile, seeds: { seed: Seed; weight: 
   const likeFavorites = near.map((x) => x.title);
   const sharedTags = (near.length ? common : byLike(liked.map(([t]) => t))).slice(0, 4);
 
-  return { score, label, likeFavorites, sharedTags, cautions, backlog: bl, reason: explain(g, p, likeFavorites, sharedTags, cautions, bl) };
+  return { score, label, likeFavorites, sharedTags, cautions, backlog: bl, reason: explain(g, p, likeFavorites, sharedTags, cautions, bl), short: brief(likeFavorites, sharedTags) };
 }
 
 /**
@@ -167,12 +168,45 @@ export function relabel(ms: Match[]) {
   for (const m of ms) m.label = m.score >= great ? "Great match" : m.score >= good ? "Good match" : m.score >= maybe ? "Worth a look" : "Probably not";
 }
 
+function brief(favs: string[], shared: string[]) {
+  const traits = shared.slice(0, 2).map(plain);
+  if (favs.length) return traits.length ? `${capital(list(traits))}, like ${favs[0]}` : `In the vein of ${favs[0]}`;
+  return traits.length ? `${capital(list(traits))}, which you like` : "";
+}
+
+/** Why a game was left out for a profile, in words. */
+export function whyNot(g: ListGame, p: Profile): string {
+  const e = eligible(g, p);
+  switch (e.why) {
+    case undefined:
+      return "";
+    case "dealbreaker":
+      return `${tagLabel(p.dealbreakers.find((t) => g.tags.includes(t))!)} is a dealbreaker here.`;
+    case "skipped":
+      return "Already tried, so it isn't suggested.";
+    case "not on console":
+      return "Not on the Xbox console.";
+    case "no local play":
+      return g.couch.supported === null ? "No sign of local multiplayer." : "No local multiplayer.";
+    case "no co-op":
+      return "Local play is versus, not co-op, as far as the sources say.";
+    case "no online play":
+      return "No online play.";
+    case "multiplayer only":
+      return "Multiplayer only.";
+    case "unknown":
+      return "Too little is known about it.";
+    default:
+      return `Only ${g.couch.max ?? 2} can play on one console.`;
+  }
+}
+
 function explain(g: ListGame, p: Profile, favs: string[], shared: string[], cautions: string[], bl?: BacklogStatus) {
   const parts: string[] = [];
   const traits = shared.map(plain);
-  if (favs.length && traits.length) parts.push(`Shares ${list(traits.slice(0, 3))} with ${list(favs)}.`);
+  if (favs.length && traits.length) parts.push(`${capital(list(traits.slice(0, 3)))}, like ${list(favs)}.`);
   else if (favs.length) parts.push(`In the same vein as ${list(favs)}.`);
-  else if (traits.length) parts.push(`Hits ${list(traits.slice(0, 3))}, which you like.`);
+  else if (traits.length) parts.push(`${capital(list(traits.slice(0, 3)))}, which you like.`);
   else parts.push("Few overlaps with your favorites.");
   if ((p.kind === "couch" || p.kind === "party") && g.couch.max) parts.push(`Up to ${g.couch.max} on one console${g.couch.splitScreen ? " (split-screen)" : ""}.`);
   if (p.wantsEasyModes && g.adjustableDifficulty) parts.push("Has adjustable difficulty.");
@@ -185,6 +219,7 @@ function explain(g: ListGame, p: Profile, favs: string[], shared: string[], caut
 // "Story rich" -> "story rich", but RPG and LEGO stay as they are.
 const lower = (label: string) => label.replace(/\b[A-Z][a-z]/g, (m) => m.toLowerCase());
 const plain = (t: string) => lower(tagLabel(t));
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
 
 /** 0-100 blend of critic and Steam user scores, or null when there isn't enough data. */
@@ -220,6 +255,8 @@ export interface Verdict {
 }
 
 const ENDLESS = new Set(["sandbox", "mmo", "battle-royale", "sports", "party", "pvp"]);
+// These have an ending even when they also have a versus mode (Legend of Mana).
+const HAS_ENDING = new Set(["story", "rpg", "adventure"]);
 
 export function daysUntil(iso: string | null, now = Date.now()) {
   return iso ? Math.max(0, Math.ceil((Date.parse(iso) - now) / DAY)) : null;
@@ -231,7 +268,7 @@ export function verdict(g: ListGame, pace: number, goal: "main" | "complete" = "
   const need = goal === "complete" ? g.ttb?.complete ?? g.ttb?.main ?? null : g.ttb?.main ?? null;
   const base = { daysLeft, hoursAvailable, hoursNeeded: need };
   if (!need) {
-    if (g.tags.some((t) => ENDLESS.has(t)))
+    if (g.tags.some((t) => ENDLESS.has(t)) && (!g.tags.some((t) => HAS_ENDING.has(t)) || g.tags.includes("mmo") || g.tags.includes("battle-royale")))
       return { ...base, kind: "endless", perWeekNeeded: null, headline: "No ending to race", detail: "This is a play-whenever game. Enjoy it while it's here." };
     return { ...base, kind: "unknown", perWeekNeeded: null, headline: "Length unknown", detail: "No reliable time-to-beat data. Check HowLongToBeat before starting." };
   }

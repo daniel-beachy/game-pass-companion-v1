@@ -48,6 +48,14 @@ export function ranked(model: Model, p: Profile, filter: (s: Scored) => boolean 
 export function fitsFor(model: Model, profiles: Profile[], gameId: string) {
   return profiles
     .map((p) => ({ p, s: model.scored(p.id)?.get(gameId) }))
-    .filter((x) => x.s && x.s.fits && x.s.m.score >= 60)
+    .filter((x) => x.s && x.s.fits && x.s.m.score >= 60 && x.s.m.label !== "Probably not")
     .map((x) => ({ p: x.p, m: x.s!.m }));
+}
+
+/** Couch profiles only: online co-op games two people could play on separate devices. */
+export function ownDevice(model: Model, p: Profile, hidePlayed = true) {
+  const online = { ...p, kind: "online" as const };
+  return [...(model.scored(p.id)?.values() ?? [])]
+    .filter(({ g, m, fits }) => !fits && m.score >= 60 && eligible(g, online).ok && g.status !== "coming" && g.platforms.cloud && g.platforms.console && g.online.coop && g.online.crossPlatform && !(hidePlayed && m.backlog?.played))
+    .sort((a, b) => b.m.score - a.m.score);
 }

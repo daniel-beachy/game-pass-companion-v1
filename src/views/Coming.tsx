@@ -11,7 +11,7 @@ export function Coming({ data, model, api }: { data: AppData; model: Model; api:
     groups.set(k, [...(groups.get(k) ?? []), g]);
   }
   return (
-    <Section title="Coming to Game Pass" sub="Announced arrivals with dates from Microsoft's catalog. Chips show which of your profiles each one suits.">
+    <Section title="Coming to Game Pass" sub="Announced arrivals with dates from Microsoft's catalog. The tags show which of your profiles each one suits.">
       {games.length === 0 ? <Empty>No announced arrivals right now.</Empty> : null}
       {[...groups.entries()].map(([date, list]) => (
         <div key={date} className="date-group">

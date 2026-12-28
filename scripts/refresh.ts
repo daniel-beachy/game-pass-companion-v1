@@ -155,8 +155,10 @@ function buildGame(
   if (p.ProductType && p.ProductType !== "Game") return null;
   const title: string = p.ProductTitle;
   const passes: Record<string, { EntryDateUTC?: string; ExitDateUTC?: string }> = p.PassMetadataByPassProductId ?? {};
-  const entries = Object.values(passes).map((x) => x.EntryDateUTC).filter(Boolean) as string[];
-  // Far-future exit dates (2099, 9998) are placeholders for "no end date".
+  // Far-future dates (2099, 9998) are placeholders: "no date yet" for an arrival, "no end date" for an exit.
+  const entries = Object.values(passes)
+    .map((x) => x.EntryDateUTC)
+    .filter((d): d is string => Boolean(d) && Date.parse(d!) < now + 2 * 365 * 864e5);
   const exits = Object.values(passes)
     .map((x) => x.ExitDateUTC)
     .filter((d): d is string => Boolean(d) && Date.parse(d!) < now + 2 * 365 * 864e5);

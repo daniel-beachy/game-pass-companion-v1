@@ -35,6 +35,7 @@ export default function App() {
 
   const setProfile = (patch: Partial<Profile>) => api.setProfile(p.id, patch);
   const pace = api.paceFor(p);
+  const open = Boolean(data && model && gameId); // the page behind the dialog can't be reached
   const counts = data
     ? {
         leaving: data.catalog.games.filter((g) => g.status === "leaving").length,
@@ -44,7 +45,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="top">
+      <header className="top" inert={open}>
         <div className="top-inner">
           <a className="brand" href="#/home" aria-label="Game Pass Companion home">
             <span className="brand-mark" aria-hidden="true" />
@@ -65,11 +66,11 @@ export default function App() {
       </header>
 
       {route.view !== "about" && route.view !== "settings" ? (
-        <div className="controls">
+        <div className="controls" inert={open}>
           <div className="controls-inner">
-            <div className="profiles" role="tablist" aria-label="Who's playing">
+            <div className="profiles" role="group" aria-label="Who's playing">
               {api.profiles.map((x) => (
-                <button key={x.id} role="tab" aria-selected={x.id === p.id} onClick={() => api.update({ activeProfile: x.id })}>
+                <button key={x.id} aria-pressed={x.id === p.id} onClick={() => api.update({ activeProfile: x.id })}>
                   <span className="pf-name">{x.name}</span>
                   <span className="pf-who">{x.who}</span>
                 </button>
@@ -88,6 +89,7 @@ export default function App() {
                   </button>
                 </div>
               ) : null}
+              {route.view === "home" || route.view === "leaving" ? (
               <label className="pace">
                 <span className="knob-label">
                   Pace <span className="mono">{pace} h/week</span>
@@ -102,12 +104,14 @@ export default function App() {
                   aria-label={`Hours per week for ${p.name}`}
                 />
               </label>
+              ) : null}
             </div>
           </div>
         </div>
       ) : null}
 
-      <main className="main">
+      <main className="main" inert={open}>
+        <h1 className="sr">{NAV.find(([id]) => id === route.view)?.[1] ?? "For you"}</h1>
         {error ? (
           <div className="empty">
             <strong>The game data didn't load.</strong> {error} Try reloading; if it keeps happening the nightly update may have failed.
@@ -133,7 +137,7 @@ export default function App() {
 
       {data && model && gameId ? <GameDetail id={gameId} data={data} model={model} api={api} /> : null}
 
-      <footer className="foot">
+      <footer className="foot" inert={open}>
         <p>
           Unofficial fan-made tool, not affiliated with Microsoft or Xbox. Data from Microsoft's public Game Pass catalog, IGDB and Steam.{" "}
           <button className="link-btn inline" onClick={() => go("about")}>

@@ -37,6 +37,18 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
 
   const scored = model.scored(p.id)!;
   const row = firstRow();
+  const [open, setOpen] = useState(false); // phones only: the filters would push every game off the screen
+  const active = [players, platform !== "any", status !== "all", length !== "any", coopOnly, online, !fitOnly].filter(Boolean).length + tags.length;
+  const clear = () => {
+    setPlayers(0);
+    setPlatform("any");
+    setStatus("all");
+    setLength("any");
+    setCoopOnly(false);
+    setOnline(false);
+    setFitOnly(true);
+    setTags([]);
+  };
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
     let list = [...scored.values()].filter(({ g, fits, m }) => {
@@ -74,6 +86,28 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
           <Icon name="search" />
           <input id="browse-q" type="search" placeholder="Search titles or studios" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
+        <div className="filter-bar">
+          <button className="btn ghost filter-toggle" aria-expanded={open} aria-controls="filters" onClick={() => setOpen((x) => !x)}>
+            Filters{active ? ` · ${active}` : ""}
+          </button>
+          {active ? (
+            <button className="link-btn" onClick={clear}>
+              Clear filters
+            </button>
+          ) : null}
+          <label className="sort">
+            Sort
+            <select id="f-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <option value="match">Best match</option>
+              <option value="quality">Review scores</option>
+              <option value="newest">Recently added</option>
+              <option value="shortest">Shortest</option>
+              <option value="leaving">Leaving soonest</option>
+              <option value="title">A–Z</option>
+            </select>
+          </label>
+        </div>
+        <div id="filters" className={open ? "filter-body open" : "filter-body"}>
         <div className="filter-row">
           <Seg label="Local players" value={String(players)} onChange={(v) => setPlayers(Number(v))} options={[["0", "Any"], ["2", "2+"], ["3", "3+"], ["4", "4+"], ["6", "6+"], ["8", "8"]]} />
           <Seg label="Platform" value={platform} onChange={(v) => setPlatform(v as typeof platform)} options={[["any", "Any"], ["console", "Console"], ["pc", "PC"], ["cloud", "Cloud"]]} />
@@ -93,17 +127,6 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
           <label className="check">
             <input id="f-played" type="checkbox" checked={api.settings.hidePlayed} onChange={(e) => api.update({ hidePlayed: e.target.checked })} /> Hide played
           </label>
-          <label className="sort">
-            Sort
-            <select id="f-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="match">Best match</option>
-              <option value="quality">Review scores</option>
-              <option value="newest">Recently added</option>
-              <option value="shortest">Shortest</option>
-              <option value="leaving">Leaving soonest</option>
-              <option value="title">A–Z</option>
-            </select>
-          </label>
         </div>
         <div className="tag-cloud">
           {(showAllTags ? tagCounts : tagCounts.slice(0, 24)).map((t) => (
@@ -114,6 +137,7 @@ export function Browse({ data, model, api }: { data: AppData; model: Model; api:
           <button className="link-btn" onClick={() => setShowAllTags((x) => !x)}>
             {showAllTags ? "Fewer tags" : `All ${tagCounts.length} tags`}
           </button>
+        </div>
         </div>
       </div>
       <p className="muted small results-count">

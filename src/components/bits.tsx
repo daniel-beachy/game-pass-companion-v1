@@ -106,7 +106,7 @@ export function TimeBar({ v }: { v: Verdict }) {
  * A cover. The title card sits underneath and shows by itself when the image is slow (see
  * .poster-fallback in index.css) or fails.
  */
-export function Poster({ g, small = false, first = false }: { g: ListGame; small?: boolean; first?: boolean }) {
+export function Poster({ g, small = false, wide = false, first = false }: { g: ListGame; small?: boolean; wide?: boolean; first?: boolean }) {
   const src = g.images.poster;
   return (
     <div className={small ? "poster sm" : "poster"}>
@@ -117,7 +117,7 @@ export function Poster({ g, small = false, first = false }: { g: ListGame; small
         <img
           key={src}
           onError={hideBroken}
-          sizes={small ? "72px" : "(max-width: 640px) 46vw, 200px"}
+          sizes={small ? "72px" : wide ? "(max-width: 640px) 36vw, 220px" : "(max-width: 640px) 46vw, 200px"}
           srcSet={srcSet(src, POSTER_WIDTHS)}
           src={sized(src, 360)}
           alt=""
@@ -138,7 +138,7 @@ export const opens = (id: string) => {
 
 export function GameCard({ g, match, extra, first }: { g: ListGame; match?: Match; extra?: ReactNode; first?: boolean }) {
   return (
-    <button className="card" {...opens(g.id)} aria-label={`${g.title}. ${match?.label ?? ""}`}>
+    <button className="card" {...opens(g.id)} aria-label={[g.title, match?.label, match?.short].filter(Boolean).join(". ")}>
       <Poster g={g} first={first} />
       <div className="card-body">
         <div className="card-title">{g.title}</div>
@@ -153,6 +153,7 @@ export function GameCard({ g, match, extra, first }: { g: ListGame; match?: Matc
           ) : null}
         </div>
         {match ? <MatchPill m={match} /> : null}
+        {match?.short ? <span className="card-why">{match.short}</span> : null}
         {match?.backlog?.played ? <span className="flag">Played</span> : match?.backlog?.playing ? <span className="flag">Playing</span> : match?.backlog?.backlog || match?.backlog?.wishlist ? <span className="flag hot">On your list</span> : null}
         {extra}
       </div>

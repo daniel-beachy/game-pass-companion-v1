@@ -177,7 +177,7 @@ p {
 }
 .nav-count {
   font-size: 0.72rem;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .controls {
@@ -217,7 +217,7 @@ p {
 .profiles button:hover {
   border-color: var(--line-2);
 }
-.profiles button[aria-selected="true"] {
+.profiles button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -583,6 +583,57 @@ input[type="range"] {
   color: var(--warn);
 }
 
+.card-why {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.leave-foot .verdict {
+  align-self: flex-start;
+}
+
+/* The first pick */
+.start {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 22px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.start .poster {
+  width: 176px;
+  flex: none;
+  border-radius: var(--radius);
+}
+.start-body {
+  min-width: 0;
+}
+.start-kicker {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+.start h2 {
+  font-size: 1.9rem;
+  margin-bottom: 10px;
+}
+.start-why {
+  margin: 12px 0 14px;
+  max-width: 60ch;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Verdicts */
 .verdict {
   display: inline-block;
@@ -791,6 +842,19 @@ input[type="range"] {
 .search:focus-within {
   border-color: var(--accent);
 }
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.filter-toggle {
+  display: none;
+}
+.filter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -926,8 +990,11 @@ textarea,
   margin-top: 8px;
 }
 .gd-dates {
-  color: var(--warn);
+  color: var(--text-2);
   margin-top: 8px;
+}
+.gd-dates.warn {
+  color: var(--warn);
 }
 .gd-grid {
   display: grid;
@@ -1110,6 +1177,9 @@ textarea,
 .fav-list li > :first-child {
   flex: 1;
 }
+.fav-list li > .mono {
+  overflow-wrap: anywhere;
+}
 .inline-form {
   display: flex;
   gap: 8px;
@@ -1175,6 +1245,44 @@ textarea,
   }
 }
 @media (max-width: 640px) {
+  .start {
+    gap: 14px;
+    padding: 12px;
+    margin-top: 14px;
+    align-items: flex-start;
+  }
+  .start .poster {
+    width: 34%;
+  }
+  .start h2 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+  .start-why {
+    margin: 8px 0;
+    font-size: 0.88rem;
+  }
+  .start .btn {
+    padding: 8px 11px;
+    font-size: 0.86rem;
+  }
+  .grid.short > :nth-child(n + 7) {
+    display: none;
+  }
+  .filter-toggle {
+    display: inline-flex;
+  }
+  .filter-body:not(.open) {
+    display: none;
+  }
+  .fav-list li {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .fav-list li > .mono {
+    order: 1;
+    flex-basis: 100%;
+  }
   .top-inner,
   .controls-inner,
   .main,
