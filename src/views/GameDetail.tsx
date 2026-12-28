@@ -4,7 +4,7 @@ import { closeGame } from "../state";
 import type { Model } from "../model";
 import { fmtH, quality, steamScore, verdict } from "../lib/engine";
 import { gameLinks, type LinkItem } from "../lib/links";
-import { HERO_WIDTHS, sized, srcSet } from "../lib/images";
+import { HERO_WIDTHS, hideBroken, sized, srcSet } from "../lib/images";
 import { tagLabel } from "../lib/tags";
 import { CouchBadge, Icon, MatchPill, Platforms, TimeBar, VerdictPill, fmtDate, relDays } from "../components/bits";
 
@@ -69,7 +69,7 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
         <button className="modal-close" onClick={closeGame} aria-label="Close">
           <Icon name="x" />
         </button>
-        <div className="gd-hero">{hero ? <img sizes="(max-width: 920px) 100vw, 920px" srcSet={srcSet(hero, HERO_WIDTHS)} src={sized(hero, 1200)} alt="" fetchPriority="high" /> : null}</div>
+        <div className="gd-hero">{hero ? <img key={hero} onError={hideBroken} sizes="(max-width: 920px) 100vw, 920px" srcSet={srcSet(hero, HERO_WIDTHS)} src={sized(hero, 1200)} alt="" fetchPriority="high" /> : null}</div>
         <div className="modal-body">
           <h2 id="gd-title" className="gd-title">
             {g.title}

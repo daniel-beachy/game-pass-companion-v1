@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Game } from "../lib/types";
 import type { Match, Verdict } from "../lib/engine";
 import { daysUntil, fmtH } from "../lib/engine";
-import { POSTER_WIDTHS, sized, srcSet } from "../lib/images";
+import { POSTER_WIDTHS, hideBroken, sized, srcSet } from "../lib/images";
 import { openGame } from "../state";
 
 export const fmtDate = (iso: string | null, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
@@ -104,7 +104,7 @@ export function TimeBar({ v }: { v: Verdict }) {
 
 /**
  * A cover. The title card sits underneath and shows by itself when the image is slow (see
- * .poster-fallback in index.css) or fails: a broken image with an empty alt draws nothing.
+ * .poster-fallback in index.css) or fails.
  */
 export function Poster({ g, small = false, first = false }: { g: Game; small?: boolean; first?: boolean }) {
   const src = g.images.poster ?? g.images.tile ?? g.images.hero;
@@ -115,6 +115,8 @@ export function Poster({ g, small = false, first = false }: { g: Game; small?: b
       </span>
       {src ? (
         <img
+          key={src}
+          onError={hideBroken}
           sizes={small ? "72px" : "(max-width: 640px) 46vw, 200px"}
           srcSet={srcSet(src, POSTER_WIDTHS)}
           src={sized(src, 360)}
