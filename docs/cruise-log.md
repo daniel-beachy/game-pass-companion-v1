@@ -3,5 +3,6 @@
 Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked | item | note`.
 
 ## Log
+2026-12-28 17:06 UTC | lock | G1
 
 ## For the owner
