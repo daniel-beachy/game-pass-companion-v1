@@ -31,10 +31,13 @@ export function backlogIndex(bl: BackloggdFile | null) {
   return map;
 }
 
+/** IGDB adds "--1" to the slug of a game that shares its name with another (hades, hades--1). */
+const baseSlug = (s: string) => s.replace(/--\d+$/, "");
+
 /** Does this game fit how the profile plays at all? */
 export function eligible(g: Game, p: Profile, players = p.players): { ok: boolean; why?: string } {
   if (p.dealbreakers.some((t) => g.tags.includes(t))) return { ok: false, why: "dealbreaker" };
-  if (g.igdb && p.skip?.includes(g.igdb.slug)) return { ok: false, why: "skipped" };
+  if (g.igdb && p.skip?.some((s) => baseSlug(s) === baseSlug(g.igdb!.slug))) return { ok: false, why: "skipped" };
   switch (p.kind) {
     case "couch":
     case "party": {
@@ -135,8 +138,17 @@ export function scoreGame(g: Game, p: Profile, seeds: { seed: Seed; weight: numb
   else if (worstAvoid >= 2) score = Math.min(score, 71);
   const label = score >= 72 ? "Great match" : score >= 60 ? "Good match" : score >= 48 ? "Worth a look" : "Probably not";
 
-  const likeFavorites = top.filter((x) => x.s >= 0.22).slice(0, 2).map((x) => x.title);
-  const sharedTags = [...new Set([...liked.sort((a, b) => b[1] - a[1]).map(([t]) => t), ...(top[0]?.inter ?? [])])].filter((t) => !WEAK.has(t)).slice(0, 4);
+  // Only say what's true: a trait shared with a favorite has to be on that favorite, a trait "you
+  // like" has to be a stated like, and neither can be something the profile avoids.
+  const byLike = (ts: string[]) => ts.filter((t) => !WEAK.has(t) && !p.avoid[t]).sort((a, b) => (p.likes[b] ?? 0) - (p.likes[a] ?? 0));
+  let near = top.filter((x) => x.s >= 0.22).slice(0, 2);
+  let common = byLike(near.length ? near[0].inter.filter((t) => near.every((x) => x.inter.includes(t))) : []);
+  if (near.length === 2 && !common.length) {
+    near = near.slice(0, 1);
+    common = byLike(near[0].inter);
+  }
+  const likeFavorites = near.map((x) => x.title);
+  const sharedTags = (near.length ? common : byLike(liked.map(([t]) => t))).slice(0, 4);
 
   return { score, label, likeFavorites, sharedTags, cautions, backlog: bl, reason: explain(g, p, likeFavorites, sharedTags, cautions, bl) };
 }
@@ -156,7 +168,7 @@ export function relabel(ms: Match[]) {
 
 function explain(g: Game, p: Profile, favs: string[], shared: string[], cautions: string[], bl?: BacklogStatus) {
   const parts: string[] = [];
-  const traits = shared.map((t) => tagLabel(t).toLowerCase());
+  const traits = shared.map(plain);
   if (favs.length && traits.length) parts.push(`Shares ${list(traits.slice(0, 3))} with ${list(favs)}.`);
   else if (favs.length) parts.push(`In the same vein as ${list(favs)}.`);
   else if (traits.length) parts.push(`Hits ${list(traits.slice(0, 3))}, which you like.`);
@@ -165,10 +177,13 @@ function explain(g: Game, p: Profile, favs: string[], shared: string[], cautions
   if (p.wantsEasyModes && g.adjustableDifficulty) parts.push("Has adjustable difficulty.");
   if (bl?.wishlist) parts.push("It's on your Backloggd wishlist.");
   else if (bl?.backlog) parts.push("It's on your Backloggd backlog.");
-  if (cautions.length) parts.push(`Heads up: ${list(cautions.map((c) => c.toLowerCase()))}.`);
+  if (cautions.length) parts.push(`Heads up: ${list(cautions.map(lower))}.`);
   return parts.join(" ");
 }
 
+// "Story rich" -> "story rich", but RPG and LEGO stay as they are.
+const lower = (label: string) => label.replace(/\b[A-Z][a-z]/g, (m) => m.toLowerCase());
+const plain = (t: string) => lower(tagLabel(t));
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
 
 /** 0-100 blend of critic and Steam user scores, or null when there isn't enough data. */

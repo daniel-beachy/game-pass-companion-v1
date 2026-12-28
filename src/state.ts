@@ -1,29 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DEFAULT_PROFILES, type Profile } from "./lib/profiles";
+import type { Profile } from "./lib/profiles";
+import { DEFAULTS, loadSettings, mergeProfiles, type Settings } from "./lib/settings";
 import type { BackloggdFile, BlurbFile, CatalogFile } from "./lib/types";
 
 const KEY = "gpc-settings-v1";
 
-export interface Settings {
-  activeProfile: string;
-  /** Only the fields changed per profile, so improvements to the defaults still arrive */
-  profileEdits: Record<string, Partial<Profile>>;
-  pace: Record<string, number>;
-  hidePlayed: boolean;
-  goal: "main" | "complete";
-  /** A Backloggd import done in this browser, overriding the shipped one */
-  backloggd: BackloggdFile | null;
-  dismissed: string[];
-}
-
-const DEFAULTS: Settings = { activeProfile: "couch", profileEdits: {}, pace: {}, hidePlayed: true, goal: "main", backloggd: null, dismissed: [] };
-
 function load(): Settings {
   try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    return loadSettings(localStorage.getItem(KEY));
   } catch {
-    return DEFAULTS;
+    return DEFAULTS; // storage blocked
   }
 }
 
@@ -37,7 +23,7 @@ export function useSettings() {
     }
   }, [settings]);
   const update = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
-  const profiles = useMemo(() => DEFAULT_PROFILES.map((d) => ({ ...d, ...settings.profileEdits?.[d.id] })), [settings.profileEdits]);
+  const profiles = useMemo(() => mergeProfiles(settings.profileEdits), [settings.profileEdits]);
   const setProfile = useCallback(
     (id: string, patch: Partial<Profile> | null) =>
       setSettings((s) => {

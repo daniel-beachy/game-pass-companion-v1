@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppData, SettingsApi } from "../state";
-import type { BackloggdFile } from "../lib/types";
+import { exportSettings, importBackloggd, importSettings } from "../lib/settings";
 import type { Profile } from "../lib/profiles";
 import { TAG_LABELS, tagLabel } from "../lib/tags";
 import { BOOKMARKLET } from "../lib/bookmarklet";
@@ -170,8 +170,7 @@ function BackloggdImport({ data, api }: { data: AppData; api: SettingsApi }) {
 
   const doImport = () => {
     try {
-      const f = JSON.parse(text) as BackloggdFile;
-      if (!f.lists || !Array.isArray(f.lists.played)) throw new Error("That doesn't look like the bookmarklet's output.");
+      const f = importBackloggd(text);
       api.update({ backloggd: f });
       const n = Object.values(f.lists).reduce((a, l) => a + l.length, 0);
       setMsg(`Imported ${n} games for ${f.user}.`);
@@ -224,7 +223,7 @@ function Backup({ api }: { api: SettingsApi }) {
   const [msg, setMsg] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const exportIt = () => {
-    const blob = new Blob([JSON.stringify(api.settings, null, 2)], { type: "application/json" });
+    const blob = new Blob([exportSettings(api.settings)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "game-pass-companion-settings.json";
@@ -233,9 +232,7 @@ function Backup({ api }: { api: SettingsApi }) {
   };
   const importIt = async (f: File) => {
     try {
-      const s = JSON.parse(await f.text());
-      if (typeof s !== "object" || !s) throw new Error("not a settings file");
-      api.update(s);
+      api.update(importSettings(await f.text()));
       setMsg("Settings imported.");
     } catch (e) {
       setMsg(`Couldn't import: ${(e as Error).message}`);

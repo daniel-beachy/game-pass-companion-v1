@@ -28,6 +28,8 @@ IGDB_CLIENT_SECRET=...
 ```
 then run `npx tsx scripts/refresh.ts`.
 
+`npm test` checks scoring, the "can you finish it" verdict, the played and backlog matching, and settings export and import, on a small piece of the real catalog (`src/test/fixture.json`, cut by `scripts/make-fixture.ts`).
+
 ## GitHub secrets
 Set each with `gh secret set NAME --repo daniel-beachy/game-pass-companion-v1` and paste the value when asked.
 
