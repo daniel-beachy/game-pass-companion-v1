@@ -170,7 +170,7 @@ function buildGame(
 
   let status: Game["status"] = "available";
   if (entryDate && Date.parse(entryDate) > now) status = "coming";
-  else if (ctx.comingList && !entryDate) status = "coming";
+  else if (!entryDate && (ctx.comingList || Object.values(passes).some((x) => x.EntryDateUTC))) status = "coming"; // announced, date still a placeholder
   else if (exitDate || ctx.leavingList) status = "leaving";
 
   const attrs: { Name: string; LocalizedName: string }[] = p.Attributes ?? [];
