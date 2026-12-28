@@ -145,7 +145,7 @@ export function GameDetail({ id, data, model, api }: { id: string; data: AppData
                 <p className="small">
                   <strong>
                     {c.supported === true ? `Yes, ${c.max ? `up to ${c.max} players` : "local multiplayer"} on one console` : c.supported === false ? "No local multiplayer" : "Unclear"}
-                    {c.supported ? (c.coop ? ", co-op" : ", versus only") : ""}
+                    {c.supported ? (c.coop ? ", co-op" : c.coop === false ? ", versus only" : ", no co-op listed") : ""}
                     {c.supported && c.splitScreen ? ", split-screen" : ""}.
                   </strong>{" "}
                   <span className={"conf " + c.confidence}>{CONFIDENCE[c.confidence]}</span>

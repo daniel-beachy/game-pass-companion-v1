@@ -44,7 +44,8 @@ export function eligible(g: ListGame, p: Profile, players = p.players): { ok: bo
       if (!g.platforms.console) return { ok: false, why: "not on console" };
       if (g.couch.supported !== true) return { ok: false, why: "no local play" };
       if ((g.couch.max ?? 2) < players) return { ok: false, why: `max ${g.couch.max} players` };
-      if (p.coopOnly && g.couch.coop === false) return { ok: false, why: "versus only" };
+      // No source mentioning co-op (null) nearly always means a versus game: fighting, racing, sports.
+      if (p.coopOnly && !g.couch.coop) return { ok: false, why: "no co-op" };
       return { ok: true };
     }
     case "online":

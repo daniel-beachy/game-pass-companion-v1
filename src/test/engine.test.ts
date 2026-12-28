@@ -13,7 +13,11 @@ describe("which games fit a profile", () => {
     expect(eligible({ ...g, platforms: { ...g.platforms, console: false } }, p).why).toBe("not on console");
     expect(eligible({ ...g, couch: { ...g.couch, supported: null } }, p).why).toBe("no local play");
     expect(eligible(g, p, 3).why).toBe("max 2 players");
-    expect(eligible({ ...g, couch: { ...g.couch, coop: false } }, p).why).toBe("versus only");
+    expect(eligible({ ...g, couch: { ...g.couch, coop: false } }, p).why).toBe("no co-op");
+    // Local play with no mention of co-op anywhere: a brawler, so not for the co-op profile.
+    expect(game("Nickelodeon").couch.coop).toBeNull();
+    expect(eligible(game("Nickelodeon"), p).why).toBe("no co-op");
+    expect(eligible(game("Nickelodeon"), profile("party")).ok).toBe(true);
   });
   it("party: a player count nobody listed counts as two", () => {
     const g = game("Gang Beasts");
